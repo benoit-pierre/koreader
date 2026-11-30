@@ -37,12 +37,18 @@ emulator: # {{{
     tests: true
     artifacts: false
 
-  - <<: *EMU
+  - &EMU_GCC
+    <<: *EMU
     id: emu-gcc
     job: Emulator (GCC)
     image: koreader/kobase:6.0.0-22.04
     env: PARALLEL_JOBS=5
     cache_size: 240M
+
+  - <<: *EMU_GCC
+    id: emu-gcc-m32
+    job: Emulator (GCC, 32bits)
+    env: PARALLEL_JOBS=5 USE_M32=1
 
 # }}}
 
