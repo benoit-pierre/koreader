@@ -9,7 +9,7 @@ release: [
 
 pull_request: &PR [
   # emulator
-  emu-gcc,
+  emu-gcc.*,
   # platform
   android-arm,
   android-arm64,
