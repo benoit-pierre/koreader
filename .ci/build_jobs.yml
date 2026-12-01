@@ -41,7 +41,7 @@ emulator: # {{{
     <<: *EMU
     id: emu-gcc
     job: Emulator (GCC)
-    image: koreader/kobase:6.0.0-22.04
+    image: benoitpierre/kobase:7.0.0-22.04
     env: PARALLEL_JOBS=5
     cache_size: 240M
 
