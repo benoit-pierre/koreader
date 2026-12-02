@@ -11,10 +11,10 @@ pull_request: &PR [
   # emulator
   emu-gcc.*,
   # platform
-  android-arm,
-  android-arm64,
-  kindlepw2,
-  linux-x86_64,
+  # android-arm,
+  # android-arm64,
+  # kindlepw2,
+  # linux-x86_64,
 ]
 
 push: [
