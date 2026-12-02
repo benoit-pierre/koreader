@@ -66,7 +66,7 @@ onexit() {
 declare -r CONTAINER_IMAGE='koreader/nightswatcher:3.1.0'
 
 container_start() {
-    CONTAINER_ID="$(run docker run --detach --network=host --tty --volume="${PWD}:/work" --workdir=/work "${CONTAINER_IMAGE}" sh -c 'while true; do sleep 0.25; done')"
+    CONTAINER_ID="$(run docker run --detach --tty --volume="${PWD}:/work" --workdir=/work "${CONTAINER_IMAGE}" sh -c 'while true; do sleep 0.25; done')"
     # shellcheck disable=SC2016
     onexit 'run docker kill "${CONTAINER_ID}" && run docker rm "${CONTAINER_ID}"'
 }

@@ -41,6 +41,7 @@ if [[ -n "${matrix[image]}" ]]; then
     docker_opts=(
         "${job_env[@]/#/--env=}"
         --env="GRADLE_USER_HOME=${HOME}/.gradle"
+        --network=host
         --volume="${HOME}:${HOME}"
         ${GITHUB_ACTIONS:+--volume=/github:/github}
     )
