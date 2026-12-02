@@ -86,7 +86,7 @@ jobs:
     uses: $/.github/workflows/build_matrix.yml
     with:
       cache_epoch: ${{ inputs.cache_epoch }}
-      fail_fast: ${{ inputs.fail_fast || true }}
+      fail_fast: ${{ inputs.fail_fast }}
       jobs: ${{ fromJSON(needs.prepare.outputs.jobs).emulator }}
       ref: ${{ inputs.ref }}
 
