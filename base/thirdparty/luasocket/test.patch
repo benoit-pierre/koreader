@@ -1,3 +1,13 @@
+--- a/src/usocket.c
++++ b/src/usocket.c
+@@ -447,7 +447,6 @@
+ #endif
+         case EAI_SERVICE: return PIE_SERVICE;
+         case EAI_SOCKTYPE: return PIE_SOCKTYPE;
+-        case EAI_SYSTEM: return strerror(errno);
+         default: return LUA_GAI_STRERROR(err);
+     }
+ }
 --- a/src/inet.c
 +++ b/src/inet.c
 @@ -49,6 +49,7 @@
