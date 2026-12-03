@@ -1,0 +1,21 @@
+--- a/src/inet.c
++++ b/src/inet.c
+@@ -275,15 +275,15 @@
+     int err;
+     struct sockaddr_storage peer;
+     socklen_t peer_len = sizeof(peer);
+-    char name[INET6_ADDRSTRLEN];
+-    char port[6]; /* 65535 = 5 bytes + 0 to terminate it */
++    char name[NI_MAXHOST];
++    char port[NI_MAXSERV];
+     if (getsockname(*ps, (SA *) &peer, &peer_len) < 0) {
+         lua_pushnil(L);
+         lua_pushstring(L, socket_strerror(errno));
+         return 2;
+     }
+ 	err=getnameinfo((struct sockaddr *)&peer, peer_len,
+-		name, INET6_ADDRSTRLEN, port, 6, NI_NUMERICHOST | NI_NUMERICSERV);
++		name, sizeof(name), port, sizeof(port), NI_NUMERICHOST | NI_NUMERICSERV);
+     if (err) {
+         lua_pushnil(L);
+         lua_pushstring(L, LUA_GAI_STRERROR(err));

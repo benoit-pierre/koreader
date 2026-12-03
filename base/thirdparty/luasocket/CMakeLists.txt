@@ -11,6 +11,7 @@ list(APPEND PATCH_FILES
     http_headers_callback.patch
     # Keep HTTPS requests origin-form and let LuaSec establish CONNECT tunnels.
     https_proxy.patch
+    test.patch
 )
 if(NOT ANDROID)
     # Make sure socket fds are CLOEXEC on *nix.
