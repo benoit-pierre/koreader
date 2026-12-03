@@ -271,8 +271,8 @@ jobs:
 
       - run: |
           set -x -e
-          apt update -y
-          apt install -y --no-install-recommends strace
+          sudo apt update -y
+          sudo apt install -y --no-install-recommends strace
           set -x +e
           strace -o strace.log curl -v http://www.example.com
           cat strace.log
