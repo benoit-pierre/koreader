@@ -1,6 +1,5 @@
 require("ffi_wrapper")
 
-local url = require("socket.url")
 local http = require("socket.http")
 local https = require("ssl.https")
 local buffer = require("string.buffer")
