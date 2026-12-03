@@ -272,17 +272,17 @@ jobs:
       - run: |
           set -x -e
           sudo apt update -y
-          sudo apt install -y --no-install-recommends strace
+          sudo apt install -y --no-install-recommends ltrace
           set -x +e
-          strace -o strace.log curl -v http://www.example.com
-          cat strace.log
+          ltrace -o ltrace.log wget http://www.example.com
+          cat ltrace.log
 
       - name: Test
         if: matrix.tests
-        run: ./base/utils/fake_tty.py make --assume-old=all test T="-w strace\ -o\ $PWD/strace.log -vf internet common"
+        run: ./base/utils/fake_tty.py make --assume-old=all test T="-w ltrace\ -o\ $PWD/ltrace.log -vf internet common"
 
       - if: always()
-        run: cat strace.log
+        run: cat ltrace.log
 
       # Generate & upload artifacts. {{{
 
