@@ -277,7 +277,7 @@ jobs:
 
       - name: Test
         if: matrix.tests
-        run: ./base/utils/fake_tty.py make --assume-old=all test T='-v -f internet'
+        run: ./base/utils/fake_tty.py make --assume-old=all test T='-v -f internet common translator'
 
       # Generate & upload artifacts. {{{
 

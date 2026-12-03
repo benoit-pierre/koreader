@@ -8,19 +8,20 @@ local Blitbuffer = require("ffi/blitbuffer")
 
 describe("Common modules", function()
     it("should get response from HTTP request #internet", function()
-        local urls = {
-            "http://www.example.com",
-            "https://www.example.com",
-        }
-        for i=1, #urls do
-            local http_scheme = url.parse(urls[i]).scheme == "http"
-            local request = http_scheme and http.request or https.request
-            local body, code, headers, status = request(urls[i])
-            assert.truthy(body)
-            assert.are.same(code, 200)
-            assert.truthy(headers)
-            assert.truthy(status)
-        end
+        local body, code, headers, status = http.request("http://www.example.com")
+        print(body, code, headers, status)
+        assert.truthy(body)
+        assert.are.same(code, 200)
+        assert.truthy(headers)
+        assert.truthy(status)
+    end)
+    it("should get response from HTTPS request #internet", function()
+        local body, code, headers, status = https.request("https://www.example.com")
+        print(body, code, headers, status)
+        assert.truthy(body)
+        assert.are.same(code, 200)
+        assert.truthy(headers)
+        assert.truthy(status)
     end)
     it("should serialize blitbuffer", function()
         local w, h = 75, 100
