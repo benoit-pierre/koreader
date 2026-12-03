@@ -269,16 +269,15 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: make --assume-old=base all
 
+      - run: |
+          set -x +e
+          curl -v http://www.example.com
+          curl -v https://www.example.com
+          curl -v https://translate.googleapis.com/
+
       - name: Test
         if: matrix.tests
-        run: |
-          set -x +e
-          ping www.example.com
-          curl http://www.example.com
-          curl https://www.example.com
-          ping translate.googleapis.com
-          https://translate.googleapis.com/
-          ./base/utils/fake_tty.py make --assume-old=all test T='-v -f internet'
+        run: ./base/utils/fake_tty.py make --assume-old=all test T='-v -f internet'
 
       # Generate & upload artifacts. {{{
 
