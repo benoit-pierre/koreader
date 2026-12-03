@@ -270,14 +270,19 @@ jobs:
         run: make --assume-old=base all
 
       - run: |
+          set -x -e
+          apt update -y
+          apt install -y --no-install-recommends strace
           set -x +e
-          curl -v http://www.example.com
-          curl -v https://www.example.com
-          curl -v https://translate.googleapis.com/
+          strace -o strace.log curl -v http://www.example.com
+          cat strace.log
 
       - name: Test
         if: matrix.tests
-        run: ./base/utils/fake_tty.py make --assume-old=all test T='-v -f internet common'
+        run: ./base/utils/fake_tty.py make --assume-old=all test T="-w strace\ -o\ $PWD/strace.log -vf internet common"
+
+      - if: always()
+        run: cat strace.log
 
       # Generate & upload artifacts. {{{
 
