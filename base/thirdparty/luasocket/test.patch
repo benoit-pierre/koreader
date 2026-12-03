@@ -1,13 +1,3 @@
---- a/src/usocket.c
-+++ b/src/usocket.c
-@@ -447,7 +447,6 @@
- #endif
-         case EAI_SERVICE: return PIE_SERVICE;
-         case EAI_SOCKTYPE: return PIE_SOCKTYPE;
--        case EAI_SYSTEM: return strerror(errno);
-         default: return LUA_GAI_STRERROR(err);
-     }
- }
 --- a/src/inet.c
 +++ b/src/inet.c
 @@ -49,6 +49,7 @@
@@ -116,7 +106,7 @@
      err = socket_gaistrerror(getaddrinfo(address, serv,
                  connecthints, &resolved));
      if (err != NULL) {
-+        fprintf(stderr, "%s: getaddrinfo: %s\n", __func__);
++        fprintf(stderr, "%s: getaddrinfo: %s\n", __func__, err);
          if (resolved) freeaddrinfo(resolved);
          return err;
      }
@@ -126,7 +116,7 @@
                  iterator->ai_socktype, iterator->ai_protocol);
 -            if (err) continue;
 +            if (err) {
-+                fprintf(stderr, "%s: inet_trycreate: %s\n", __func__);
++                fprintf(stderr, "%s: inet_trycreate: %s\n", __func__, err);
 +                continue;
 +            }
              current_family = iterator->ai_family;
@@ -137,7 +127,7 @@
              break;
          }
 +        if (err)
-+            fprintf(stderr, "%s: socket_connect: %s\n", __func__);
++            fprintf(stderr, "%s: socket_connect: %s\n", __func__, err);
      }
      freeaddrinfo(resolved);
      /* here, if err is set, we failed */
