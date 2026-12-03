@@ -33,6 +33,7 @@ foreach _testpath : run_command(
     # message('test:', _suite, _test)
   endif
   _args = [
+    '-j', 'off',
     '-e', 'require "busted.runner" {standalone = false}', '/dev/null',
     '--output=gtest', '-Xoutput=--color',
     '--run=' + _suite,
