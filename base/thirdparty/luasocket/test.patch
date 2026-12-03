@@ -1,6 +1,81 @@
 --- a/src/inet.c
 +++ b/src/inet.c
-@@ -275,15 +275,15 @@
+@@ -49,6 +49,7 @@
+ * or ip address
+ \*-------------------------------------------------------------------------*/
+ static int inet_gethost(const char *address, struct hostent **hp) {
++    fprintf(stderr, "%s\n", __func__);
+     struct in_addr addr;
+     if (inet_aton(address, &addr))
+         return socket_gethostbyaddr((char *) &addr, sizeof(addr), hp);
+@@ -61,6 +62,7 @@
+ * or ip address
+ \*-------------------------------------------------------------------------*/
+ static int inet_global_tohostname(lua_State *L) {
++    fprintf(stderr, "%s\n", __func__);
+     const char *address = luaL_checkstring(L, 1);
+     struct hostent *hp = NULL;
+     int err = inet_gethost(address, &hp);
+@@ -75,6 +77,7 @@
+ }
+ 
+ static int inet_global_getnameinfo(lua_State *L) {
++    fprintf(stderr, "%s\n", __func__);
+     char hbuf[NI_MAXHOST];
+     char sbuf[NI_MAXSERV];
+     int i, ret;
+@@ -124,6 +127,7 @@
+ \*-------------------------------------------------------------------------*/
+ static int inet_global_toip(lua_State *L)
+ {
++    fprintf(stderr, "%s\n", __func__);
+     const char *address = luaL_checkstring(L, 1);
+     struct hostent *hp = NULL;
+     int err = inet_gethost(address, &hp);
+@@ -155,6 +159,7 @@
+ 
+ static int inet_global_getaddrinfo(lua_State *L)
+ {
++    fprintf(stderr, "%s\n", __func__);
+     const char *hostname = luaL_checkstring(L, 1);
+     struct addrinfo *iterator = NULL, *resolved = NULL;
+     struct addrinfo hints;
+@@ -218,6 +223,7 @@
+ \*-------------------------------------------------------------------------*/
+ static int inet_global_gethostname(lua_State *L)
+ {
++    fprintf(stderr, "%s\n", __func__);
+     char name[257];
+     name[256] = '\0';
+     if (gethostname(name, 256) < 0) {
+@@ -238,18 +244,19 @@
+ \*-------------------------------------------------------------------------*/
+ int inet_meth_getpeername(lua_State *L, p_socket ps, int family)
+ {
++    fprintf(stderr, "%s\n", __func__);
+     int err;
+     struct sockaddr_storage peer;
+     socklen_t peer_len = sizeof(peer);
+-    char name[INET6_ADDRSTRLEN];
+-    char port[6]; /* 65535 = 5 bytes + 0 to terminate it */
++    char name[NI_MAXHOST];
++    char port[NI_MAXSERV];
+     if (getpeername(*ps, (SA *) &peer, &peer_len) < 0) {
+         lua_pushnil(L);
+         lua_pushstring(L, socket_strerror(errno));
+         return 2;
+     }
+ 	err = getnameinfo((struct sockaddr *) &peer, peer_len,
+-        name, INET6_ADDRSTRLEN,
++        name, sizeof(name),
+         port, sizeof(port), NI_NUMERICHOST | NI_NUMERICSERV);
+     if (err) {
+         lua_pushnil(L);
+@@ -272,18 +279,19 @@
+ \*-------------------------------------------------------------------------*/
+ int inet_meth_getsockname(lua_State *L, p_socket ps, int family)
+ {
++    fprintf(stderr, "%s\n", __func__);
      int err;
      struct sockaddr_storage peer;
      socklen_t peer_len = sizeof(peer);
@@ -19,3 +94,56 @@
      if (err) {
          lua_pushnil(L);
          lua_pushstring(L, LUA_GAI_STRERROR(err));
+@@ -388,6 +396,7 @@
+ const char *inet_tryconnect(p_socket ps, int *family, const char *address,
+         const char *serv, p_timeout tm, struct addrinfo *connecthints)
+ {
++    fprintf(stderr, "%s\n", __func__);
+     struct addrinfo *iterator = NULL, *resolved = NULL;
+     const char *err = NULL;
+     int current_family = *family;
+@@ -395,6 +404,7 @@
+     err = socket_gaistrerror(getaddrinfo(address, serv,
+                 connecthints, &resolved));
+     if (err != NULL) {
++        fprintf(stderr, "%s: getaddrinfo: %s\n", __func__);
+         if (resolved) freeaddrinfo(resolved);
+         return err;
+     }
+@@ -409,7 +419,10 @@
+             socket_destroy(ps);
+             err = inet_trycreate(ps, iterator->ai_family,
+                 iterator->ai_socktype, iterator->ai_protocol);
+-            if (err) continue;
++            if (err) {
++                fprintf(stderr, "%s: inet_trycreate: %s\n", __func__);
++                continue;
++            }
+             current_family = iterator->ai_family;
+             /* set non-blocking before connect */
+             socket_setnonblocking(ps);
+@@ -422,6 +435,8 @@
+             *family = current_family;
+             break;
+         }
++        if (err)
++            fprintf(stderr, "%s: socket_connect: %s\n", __func__);
+     }
+     freeaddrinfo(resolved);
+     /* here, if err is set, we failed */
+@@ -449,6 +464,7 @@
+ \*-------------------------------------------------------------------------*/
+ const char *inet_trybind(p_socket ps, int *family, const char *address,
+     const char *serv, struct addrinfo *bindhints) {
++    fprintf(stderr, "%s\n", __func__);
+     struct addrinfo *iterator = NULL, *resolved = NULL;
+     const char *err = NULL;
+     int current_family = *family;
+@@ -515,6 +531,7 @@
+ #ifdef LUASOCKET_INET_PTON
+ int inet_pton(int af, const char *src, void *dst)
+ {
++    fprintf(stderr, "%s\n", __func__);
+     struct addrinfo hints, *res;
+     int ret = 1;
+     memset(&hints, 0, sizeof(struct addrinfo));
