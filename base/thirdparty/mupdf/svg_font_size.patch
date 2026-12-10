@@ -1,0 +1,63 @@
+diff --git a/include/mupdf/fitz/context.h b/include/mupdf/fitz/context.h
+index 5b2c46885..35188868c 100644
+--- a/include/mupdf/fitz/context.h
++++ b/include/mupdf/fitz/context.h
+@@ -930,6 +930,7 @@ struct fz_context
+ 	fz_colorspace_context *colorspace;
+ 	fz_store *store;
+ 	fz_glyph_cache *glyph_cache;
++	float layout_em;
+ };
+ 
+ FZ_FUNCTION
+diff --git a/source/fitz/context.c b/source/fitz/context.c
+index 9549b55cf..4b454d7ef 100644
+--- a/source/fitz/context.c
++++ b/source/fitz/context.c
+@@ -264,6 +264,7 @@ fz_new_context_imp(const fz_alloc_context *alloc, const fz_locks_context *locks,
+ 	ctx->user = NULL;
+ 	ctx->alloc = *alloc;
+ 	ctx->locks = *locks;
++	ctx->layout_em = 16;
+ 
+ 	/* We are our own master! */
+ 	ctx->master = ctx;
+diff --git a/source/fitz/document.c b/source/fitz/document.c
+index 200016fbf..9042a601f 100644
+--- a/source/fitz/document.c
++++ b/source/fitz/document.c
+@@ -830,6 +830,7 @@ fz_layout_document(fz_context *ctx, fz_document *doc, float w, float h, float em
+ 			doc->layout_h = h;
+ 			doc->layout_em = em;
+ 			doc->did_layout = FZ_LAYOUT_NEEDS_UPDATE;
++			ctx->layout_em = em;
+ 		}
+ 	}
+ }
+diff --git a/source/svg/svg-run.c b/source/svg/svg-run.c
+index ab916b838..4027da9d0 100644
+--- a/source/svg/svg-run.c
++++ b/source/svg/svg-run.c
+@@ -1776,11 +1776,11 @@ svg_parse_document_bounds(fz_context *ctx, svg_document *doc, fz_xml *root)
+ 	{
+ 		doc->width = DEF_WIDTH;
+ 		if (w_att)
+-			doc->width = svg_parse_length(w_att, doc->width, DEF_FONTSIZE);
++			doc->width = svg_parse_length(w_att, doc->width, ctx->layout_em);
+ 
+ 		doc->height = DEF_HEIGHT;
+ 		if (h_att)
+-			doc->height = svg_parse_length(h_att, doc->height, DEF_FONTSIZE);
++			doc->height = svg_parse_length(h_att, doc->height, ctx->layout_em);
+ 	}
+ }
+ 
+@@ -1803,7 +1803,7 @@ svg_run_document(fz_context *ctx, svg_document *doc, fz_xml *root, fz_device *de
+ 	state.viewbox_h = DEF_HEIGHT;
+ 	state.viewbox_size = sqrtf(DEF_WIDTH*DEF_WIDTH + DEF_HEIGHT*DEF_HEIGHT) / sqrtf(2);
+ 
+-	state.fontsize = DEF_FONTSIZE;
++	state.fontsize = ctx->layout_em;
+ 
+ 	state.opacity = 1;
+ 
