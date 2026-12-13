@@ -1,0 +1,13 @@
+diff --git a/lib/dictBuilder/cover.c b/lib/dictBuilder/cover.c
+index 9210526..c23464c 100644
+--- a/lib/dictBuilder/cover.c
++++ b/lib/dictBuilder/cover.c
+@@ -76,6 +76,8 @@
+ #define ZDICT_QSORT_C11 ZDICT_QSORT_MAX
+ #define ZDICT_QSORT_MAX 4
+ 
++#define ZDICT_QSORT  ZDICT_QSORT_C90
++
+ #ifndef ZDICT_QSORT
+ # if defined(__APPLE__)
+ #   define ZDICT_QSORT ZDICT_QSORT_APPLE /* uses qsort_r() with a different order for parameters */
