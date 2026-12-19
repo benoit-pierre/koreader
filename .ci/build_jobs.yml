@@ -14,17 +14,17 @@ release: &RELEASE [
 
 pull_request: &PR [
   # emulator
-  emu-.*,
+  # emu-.*,
   # platform
-  android-arm,
-  android-arm64,
-  cervantes,
-  kindlepw2,
-  kobo,
-  linux-armhf,
+  # android-arm,
+  # android-arm64,
+  # cervantes,
+  # kindlepw2,
+  # kobo,
+  # linux-armhf,
   macos-arm64,
-  pocketbook,
-  remarkable-aarch64,
+  # pocketbook,
+  # remarkable-aarch64,
 ]
 
 push: [

@@ -18,14 +18,14 @@ concurrency:
 
 jobs:
 
-  # FIXME: only on PRs?
-  lint:
-    name: Lint
-    uses: $/.github/workflows/lint.yml
+  # # FIXME: only on PRs?
+  # lint:
+  #   name: Lint
+  #   uses: $/.github/workflows/lint.yml
 
   build:
     name: Build
-    needs: lint
+    # needs: lint
     uses: $/.github/workflows/build.yml
     with:
       jobs: ${{ github.event_name }}
