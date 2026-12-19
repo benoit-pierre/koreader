@@ -23,6 +23,7 @@ pull_request: &PR [
   # kobo,
   # linux-armhf,
   macos-arm64,
+  macos-x86_64,
   # pocketbook,
   # remarkable-aarch64,
 ]
