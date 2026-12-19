@@ -90,6 +90,10 @@ jobs:
           run bash --version
           run wget -qO macports.pkg https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
           run sudo installer -pkg macports.pkg -target /
+          run echo "PATH: $PATH"
+          run export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
+          run printf '%s\n' /opt/local/sbin /opt/local/bin >>"${GITHUB_PATH}"
+          run which port
           run sudo port list
           # macports packages
           # packages=(
