@@ -1,0 +1,12 @@
+diff --git a/src/classify/clusttool.cpp b/src/classify/clusttool.cpp
+index 938c904c..345c5ad9 100644
+--- a/src/classify/clusttool.cpp
++++ b/src/classify/clusttool.cpp
+@@ -192,6 +192,7 @@ PROTOTYPE *ReadPrototype(TFile *fp, uint16_t N) {
+   auto Proto = new PROTOTYPE;
+   Proto->Cluster = nullptr;
+   Proto->Significant = (sig_token[0] == 's');
++  Proto->Merged = 0;
+ 
+   switch (shape_token[0]) {
+     case 's':
