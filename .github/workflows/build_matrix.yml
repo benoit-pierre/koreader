@@ -87,12 +87,9 @@ jobs:
           run rm ninjatracing*
           # macports
           case '${{ matrix.runs-on }}' in
-          macos-15*) MACPORTS_FLAVOR='15-Sequoia'
-          macos-26*) MACPORTS_FLAVOR='26-Tahoe'
-          *)
-            echo 'unsupported macOS version: ${{ matrix.runs-on }}' 1>&2
-            exit 1
-            ;;
+            macos-15*) MACPORTS_FLAVOR='15-Sequoia' ;;
+            macos-26*) MACPORTS_FLAVOR='26-Tahoe' ;;
+            *) die 'unsupported macOS version: ${{ matrix.runs-on }}' ;;
           esac
           run wget -qO macports.pkg "https://github.com/macports/macports-base/releases/download/v${MACPORTS_VERSION}/MacPorts-${MACPORTS_VERSION}-${MACPORTS_FLAVOR}.pkg
           run sudo installer -pkg macports.pkg -target /
