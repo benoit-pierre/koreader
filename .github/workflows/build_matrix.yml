@@ -91,7 +91,7 @@ jobs:
             macos-26*) MACPORTS_FLAVOR='26-Tahoe' ;;
             *) die 'unsupported macOS version: ${{ matrix.runs-on }}' ;;
           esac
-          run wget -qO macports.pkg "https://github.com/macports/macports-base/releases/download/v${MACPORTS_VERSION}/MacPorts-${MACPORTS_VERSION}-${MACPORTS_FLAVOR}.pkg
+          run wget -qO macports.pkg "https://github.com/macports/macports-base/releases/download/v${MACPORTS_VERSION}/MacPorts-${MACPORTS_VERSION}-${MACPORTS_FLAVOR}.pkg"
           run sudo installer -pkg macports.pkg -target /
           run export PATH="/opt/local/bin:$PATH"
           run printf '%s\n' /opt/local/sbin /opt/local/bin /opt/local/libexec/gnubin >>"${GITHUB_PATH}"
