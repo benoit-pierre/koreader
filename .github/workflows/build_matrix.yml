@@ -45,19 +45,19 @@ jobs:
 
       # Checkout. {{{
 
-      - name: Checkout
-        uses: actions/checkout@v7.0.1
-        with:
-          clean: false
-          fetch-depth: 0
-          fetch-tags: true
-          filter: tree:0
-          show-progress: false
+      # - name: Checkout
+      #   uses: actions/checkout@v7.0.1
+      #   with:
+      #     clean: false
+      #     fetch-depth: 0
+      #     fetch-tags: true
+      #     filter: tree:0
+      #     show-progress: false
 
-      - name: Checkout submodules
-        # NOTE: can't use contexts here…
-        shell: bash
-        run: git submodule update --depth 1 --init --jobs 4 --recursive
+      # - name: Checkout submodules
+      #   # NOTE: can't use contexts here…
+      #   shell: bash
+      #   run: git submodule update --depth 1 --init --jobs 4 --recursive
 
       # }}}
 
@@ -75,18 +75,22 @@ jobs:
         env:
           CCACHE_VERSION: '4.14'
           NINJATRACING_VERSION: '084212eaf68f25c70579958a2ed67fb4ec2a9ca4'
+          MACPORTS_VERSION: '2.12.4'
         run: |
           . ./.ci/common.sh
-          # python packages
-          run python3 -m pip install --disable-pip-version-check meson ruamel.yaml
-          # ninjatracing
-          run wget -qO ninjatracing.zip "https://github.com/nico/ninjatracing/archive/${NINJATRACING_VERSION}.zip"
-          run unzip -j ninjatracing.zip '*/ninjatracing'
-          run install -m755 ninjatracing /usr/local/bin/
-          run rm ninjatracing*
+          # # python packages
+          # run python3 -m pip install --disable-pip-version-check meson ruamel.yaml
+          # # ninjatracing
+          # run wget -qO ninjatracing.zip "https://github.com/nico/ninjatracing/archive/${NINJATRACING_VERSION}.zip"
+          # run unzip -j ninjatracing.zip '*/ninjatracing'
+          # run install -m755 ninjatracing /usr/local/bin/
+          # run rm ninjatracing*
           # macports
+          run which bash
+          run bash --version
           run wget -qO macports.pkg https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
           run sudo installer -pkg macports.pkg -target /
+          run sudo port list
           # macports packages
           # packages=(
           #     autoconf
