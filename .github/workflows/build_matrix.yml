@@ -54,10 +54,10 @@ jobs:
           filter: tree:0
           show-progress: false
 
-      # - name: Checkout submodules
-      #   # NOTE: can't use contexts here…
-      #   shell: bash
-      #   run: git submodule update --depth 1 --init --jobs 4 --recursive
+      - name: Checkout submodules
+        # NOTE: can't use contexts here…
+        shell: bash
+        run: git submodule update --depth 1 --init --jobs 4 --recursive
 
       # }}}
 
@@ -75,21 +75,29 @@ jobs:
         env:
           CCACHE_VERSION: '4.14'
           NINJATRACING_VERSION: '084212eaf68f25c70579958a2ed67fb4ec2a9ca4'
-          MACPORTS_VERSION: '2.12.4'
+          MACPORTS_VERSION: '2.12.7'
         run: |
           . ./.ci/common.sh
-          # # python packages
-          # run python3 -m pip install --disable-pip-version-check meson ruamel.yaml
-          # # ninjatracing
-          # run wget -qO ninjatracing.zip "https://github.com/nico/ninjatracing/archive/${NINJATRACING_VERSION}.zip"
-          # run unzip -j ninjatracing.zip '*/ninjatracing'
-          # run install -m755 ninjatracing /usr/local/bin/
-          # run rm ninjatracing*
+          # python packages
+          run python3 -m pip install --disable-pip-version-check meson ruamel.yaml
+          # ninjatracing
+          run wget -qO ninjatracing.zip "https://github.com/nico/ninjatracing/archive/${NINJATRACING_VERSION}.zip"
+          run unzip -j ninjatracing.zip '*/ninjatracing'
+          run install -m755 ninjatracing /usr/local/bin/
+          run rm ninjatracing*
           # macports
-          run wget -qO macports.pkg https://github.com/macports/macports-base/releases/download/v2.12.7/MacPorts-2.12.7-15-Sequoia.pkg
+          case '${{ matrix.runs-on }}' in
+          macos-15*) MACPORTS_FLAVOR='15-Sequoia'
+          macos-26*) MACPORTS_FLAVOR='26-Tahoe'
+          *)
+            echo 'unsupported macOS version: ${{ matrix.runs-on }}' 1>&2
+            exit 1
+            ;;
+          esac
+          run wget -qO macports.pkg "https://github.com/macports/macports-base/releases/download/v${MACPORTS_VERSION}/MacPorts-${MACPORTS_VERSION}-${MACPORTS_FLAVOR}.pkg
           run sudo installer -pkg macports.pkg -target /
-          run export PATH="/opt/local/bin:/opt/local/sbin:$PATH"
-          run printf '%s\n' /opt/local/sbin /opt/local/bin >>"${GITHUB_PATH}"
+          run export PATH="/opt/local/bin:$PATH"
+          run printf '%s\n' /opt/local/sbin /opt/local/bin /opt/local/libexec/gnubin >>"${GITHUB_PATH}"
           # macports packages
           packages=(
               autoconf
@@ -107,187 +115,187 @@ jobs:
           )
           run sudo port install "${packages[@]}"
           run bash --version
-          # # ccache
-          # run wget -qO ccache.tar.gz "https://github.com/ccache/ccache/releases/download/v${CCACHE_VERSION}/ccache-${CCACHE_VERSION}-darwin.tar.gz"
-          # run tar xf ccache.tar.gz -C /usr/local/bin --strip-components=1 "ccache-${CCACHE_VERSION}-darwin/ccache"
-          # run rm -rf ccache.tar.gz
-          # # xcode
-          # run sudo xcode-select -s "/Applications/Xcode_${{ matrix.xcode_version }}.app"
-          # run xcodebuild -version
-          # run xcode-select -p
+          # ccache
+          run wget -qO ccache.tar.gz "https://github.com/ccache/ccache/releases/download/v${CCACHE_VERSION}/ccache-${CCACHE_VERSION}-darwin.tar.gz"
+          run tar xf ccache.tar.gz -C /usr/local/bin --strip-components=1 "ccache-${CCACHE_VERSION}-darwin/ccache"
+          run rm -rf ccache.tar.gz
+          # xcode
+          run sudo xcode-select -s "/Applications/Xcode_${{ matrix.xcode_version }}.app"
+          run xcodebuild -version
+          run xcode-select -p
 
-      # - name: Setup build environment
-      #   shell: bash
-      #   run: ./.ci/build_environment_setup.sh '${{ toJSON(matrix) }}'
+      - name: Setup build environment
+        shell: bash
+        run: ./.ci/build_environment_setup.sh '${{ toJSON(matrix) }}'
 
-      # # }}}
+      # }}}
 
-      # - name: Restore build directory
-      #   id: build-restore
-      #   uses: actions/cache/restore@v6.1.0
-      #   with:
-      #     # NOTE:
-      #     # - we need to use `build/*` to work around https://github.com/actions/toolkit#713
-      #     # - the same `path` must be used when restoring and saving (or the mismatch will
-      #     #   result in failures to restore)
-      #     path: &BUILD_PATHS |
-      #       build/*
-      #       !build/cmake
-      #       !build/staging
-      #       !build/thirdparty
-      #     key: ${{ matrix.cache_key_build }}
+      - name: Restore build directory
+        id: build-restore
+        uses: actions/cache/restore@v6.1.0
+        with:
+          # NOTE:
+          # - we need to use `build/*` to work around https://github.com/actions/toolkit#713
+          # - the same `path` must be used when restoring and saving (or the mismatch will
+          #   result in failures to restore)
+          path: &BUILD_PATHS |
+            build/*
+            !build/cmake
+            !build/staging
+            !build/thirdparty
+          key: ${{ matrix.cache_key_build }}
 
-      # # Restore / setup build cache. {{{
+      # Restore / setup build cache. {{{
 
-      # - name: Lookup or restore build cache
-      #   id: ccache-restore
-      #   uses: actions/cache/restore@v6.1.0
-      #   with:
-      #     path: ${{ env.CCACHE_DIR }}
-      #     key: ${{ matrix.cache_key_ccache_exact }}
-      #     restore-keys: ${{ matrix.cache_key_ccache_partial }}
-      #     # When not building, do a lookup so the cache
-      #     # does not get removed after 7 days with no use.
-      #     lookup-only: ${{ steps.build-restore.outputs.cache-hit }}
+      - name: Lookup or restore build cache
+        id: ccache-restore
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ matrix.cache_key_ccache_exact }}
+          restore-keys: ${{ matrix.cache_key_ccache_partial }}
+          # When not building, do a lookup so the cache
+          # does not get removed after 7 days with no use.
+          lookup-only: ${{ steps.build-restore.outputs.cache-hit }}
 
-      # - name: Setup build cache
-      #   if: steps.build-restore.outputs.cache-hit != 'true'
-      #   run: |
-      #     set -x
-      #     which ccache
-      #     ccache --version
-      #     ccache --zero-stats
-      #     ccache --max-size=${{ matrix.cache_size }}
-      #     ccache --show-config
+      - name: Setup build cache
+        if: steps.build-restore.outputs.cache-hit != 'true'
+        run: |
+          set -x
+          which ccache
+          ccache --version
+          ccache --zero-stats
+          ccache --max-size=${{ matrix.cache_size }}
+          ccache --show-config
 
-      # # }}}
+      # }}}
 
-      # # Download. {{{
+      # Download. {{{
 
-      # - name: Lookup or restore download cache
-      #   id: download-restore
-      #   uses: actions/cache/restore@v6.1.0
-      #   with:
-      #     path: &DOWNLOAD_PATHS |
-      #       base/thirdparty/*/build
-      #     key: ${{ inputs.cache_epoch }}-download-${{ hashFiles('base/Makefile', 'base/thirdparty/*/CMakeLists.txt') }}
-      #     # When not building, do a lookup so the cache
-      #     # does not get removed after 7 days with no use.
-      #     lookup-only: ${{ steps.build-restore.outputs.cache-hit }}
+      - name: Lookup or restore download cache
+        id: download-restore
+        uses: actions/cache/restore@v6.1.0
+        with:
+          path: &DOWNLOAD_PATHS |
+            base/thirdparty/*/build
+          key: ${{ inputs.cache_epoch }}-download-${{ hashFiles('base/Makefile', 'base/thirdparty/*/CMakeLists.txt') }}
+          # When not building, do a lookup so the cache
+          # does not get removed after 7 days with no use.
+          lookup-only: ${{ steps.build-restore.outputs.cache-hit }}
 
-      # - name: Download
-      #   if: steps.build-restore.outputs.cache-hit != 'true' && steps.download-restore.outputs.cache-hit != 'true'
-      #   run: make download-all buildstats
+      - name: Download
+        if: steps.build-restore.outputs.cache-hit != 'true' && steps.download-restore.outputs.cache-hit != 'true'
+        run: make download-all buildstats
 
-      # - name: Save download cache
-      #   uses: actions/cache/save@v6.1.0
-      #   if: steps.build-restore.outputs.cache-hit != 'true' && steps.download-restore.outputs.cache-hit != 'true'
-      #   with:
-      #     path: *DOWNLOAD_PATHS
-      #     key: ${{ steps.download-restore.outputs.cache-primary-key }}
+      - name: Save download cache
+        uses: actions/cache/save@v6.1.0
+        if: steps.build-restore.outputs.cache-hit != 'true' && steps.download-restore.outputs.cache-hit != 'true'
+        with:
+          path: *DOWNLOAD_PATHS
+          key: ${{ steps.download-restore.outputs.cache-primary-key }}
 
-      # # }}}
+      # }}}
 
-      # # Build. {{{
+      # Build. {{{
 
-      # - name: Build
-      #   id: build
-      #   if: steps.build-restore.outputs.cache-hit != 'true'
-      #   run: make base
+      - name: Build
+        id: build
+        if: steps.build-restore.outputs.cache-hit != 'true'
+        run: make base
 
-      # - name: Dump build timings
-      #   if: contains('failure success', steps.build.conclusion) && !cancelled()
-      #   run: make buildstats
+      - name: Dump build timings
+        if: contains('failure success', steps.build.conclusion) && !cancelled()
+        run: make buildstats
 
-      # # }}}
+      # }}}
 
-      # # Clean & save build cache. {{{
+      # Clean & save build cache. {{{
 
-      # - name: Clean build cache
-      #   if: contains('failure success', steps.build.conclusion) && !cancelled()
-      #   run: |
-      #     set -x
-      #     ccache --cleanup >/dev/null
-      #     ccache --show-stats --verbose
+      - name: Clean build cache
+        if: contains('failure success', steps.build.conclusion) && !cancelled()
+        run: |
+          set -x
+          ccache --cleanup >/dev/null
+          ccache --show-stats --verbose
 
-      # - name: Save build cache
-      #   uses: actions/cache/save@v6.1.0
-      #   if: >
-      #     contains('failure success', steps.build.conclusion) && !cancelled()
-      #     && steps.build-restore.outputs.cache-hit != 'true'
-      #     && steps.ccache-restore.outputs.cache-hit != 'true'
-      #   with:
-      #     path: ${{ env.CCACHE_DIR }}
-      #     key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
+      - name: Save build cache
+        uses: actions/cache/save@v6.1.0
+        if: >
+          contains('failure success', steps.build.conclusion) && !cancelled()
+          && steps.build-restore.outputs.cache-hit != 'true'
+          && steps.ccache-restore.outputs.cache-hit != 'true'
+        with:
+          path: ${{ env.CCACHE_DIR }}
+          key: ${{ steps.ccache-restore.outputs.cache-primary-key }}
 
-      # # }}}
+      # }}}
 
-      # # Check FFI cdecls are up-to-date. {{{
+      # Check FFI cdecls are up-to-date. {{{
 
-      # - name: Check FFI cdecls are up-to-date
-      #   if: steps.build-restore.outputs.cache-hit != 'true' && matrix.check_ffi_cdecls
-      #   run: |
-      #     set -x
-      #     make ffi
-      #     git --no-pager diff --color=always --exit-code base/ffi
+      - name: Check FFI cdecls are up-to-date
+        if: steps.build-restore.outputs.cache-hit != 'true' && matrix.check_ffi_cdecls
+        run: |
+          set -x
+          make ffi
+          git --no-pager diff --color=always --exit-code base/ffi
 
-      # # }}}
+      # }}}
 
-      # # Dump & check binaries. {{{
+      # Dump & check binaries. {{{
 
-      # - name: Dump binaries runtime path & dependencies
-      #   run: make bininfo
+      - name: Dump binaries runtime path & dependencies
+        run: make bininfo
 
-      # - name: Checking binaries for missing dependencies
-      #   if: steps.build-restore.outputs.cache-hit != 'true'
-      #   run: make bincheck
+      - name: Checking binaries for missing dependencies
+        if: steps.build-restore.outputs.cache-hit != 'true'
+        run: make bincheck
 
-      # # }}}
+      # }}}
 
-      # - name: Save build directory
-      #   uses: actions/cache/save@v6.1.0
-      #   if: steps.build-restore.outputs.cache-hit != 'true'
-      #   with:
-      #     path: *BUILD_PATHS
-      #     key: ${{ steps.build-restore.outputs.cache-primary-key }}
+      - name: Save build directory
+        uses: actions/cache/save@v6.1.0
+        if: steps.build-restore.outputs.cache-hit != 'true'
+        with:
+          path: *BUILD_PATHS
+          key: ${{ steps.build-restore.outputs.cache-primary-key }}
 
-      # - name: Install
-      #   if: matrix.artifacts || matrix.tests
-      #   # NOTE: ensure the GitHub token is available so calls to the
-      #   # REST API don't hit the (very low) unauthenticated rate limit.
-      #   env:
-      #     GH_TOKEN: ${{ github.token }}
-      #   run: make --assume-old=base all
+      - name: Install
+        if: matrix.artifacts || matrix.tests
+        # NOTE: ensure the GitHub token is available so calls to the
+        # REST API don't hit the (very low) unauthenticated rate limit.
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: make --assume-old=base all
 
-      # - name: Test
-      #   if: matrix.tests
-      #   run: ./base/utils/fake_tty.py make --assume-old=all test
+      - name: Test
+        if: matrix.tests
+        run: ./base/utils/fake_tty.py make --assume-old=all test
 
-      # # Generate & upload artifacts. {{{
+      # Generate & upload artifacts. {{{
 
-      # - name: Update translations
-      #   if: matrix.artifacts
-      #   run: make po mo
+      - name: Update translations
+        if: matrix.artifacts
+        run: make po mo
 
-      # - name: Generate artifacts
-      #   if: matrix.artifacts
-      #   # Note: ensure the build skeleton is created, so there are no dangling
-      #   # symlinks (e.g. `data/dict`) to trip 7zip during artifact generation…
-      #   run: make --assume-old=all skeleton update
+      - name: Generate artifacts
+        if: matrix.artifacts
+        # Note: ensure the build skeleton is created, so there are no dangling
+        # symlinks (e.g. `data/dict`) to trip 7zip during artifact generation…
+        run: make --assume-old=all skeleton update
 
-      # - name: Upload artifacts
-      #   if: matrix.artifacts
-      #   uses: $/.github/actions/upload-artifacts
-      #   with:
-      #     patterns: |
-      #       koreader-*.7z
-      #       koreader-*.apk
-      #       koreader-*.AppImage
-      #       koreader_*.deb
-      #       koreader-*.tar.xz
-      #       koreader-*.targz
-      #       koreader-*.zip
+      - name: Upload artifacts
+        if: matrix.artifacts
+        uses: $/.github/actions/upload-artifacts
+        with:
+          patterns: |
+            koreader-*.7z
+            koreader-*.apk
+            koreader-*.AppImage
+            koreader_*.deb
+            koreader-*.tar.xz
+            koreader-*.targz
+            koreader-*.zip
 
-      # # }}}
+      # }}}
 
-# # vim: foldmethod=marker foldlevel=0
+# vim: foldmethod=marker foldlevel=0
