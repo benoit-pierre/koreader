@@ -103,6 +103,7 @@ jobs:
               binutils
               coreutils
               findutils
+              flock
               gmake
               libtool
               nasm
