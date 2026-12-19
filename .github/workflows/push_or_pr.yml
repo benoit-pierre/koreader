@@ -18,14 +18,17 @@ concurrency:
 
 jobs:
 
-  # FIXME: only on PRs?
   lint:
     name: Lint
+    if: github.event_name == 'pull_request'
     uses: $/.github/workflows/lint.yml
 
   build:
     name: Build
     needs: lint
+    if: |
+      !cancelled() &&
+      contains('skipped success', needs.lint.result)
     uses: $/.github/workflows/build.yml
     with:
       jobs: ${{ github.event_name }}
