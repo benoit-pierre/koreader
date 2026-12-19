@@ -73,7 +73,7 @@ jobs:
         if: runner.os == 'macOS'
         shell: bash
         env:
-          CCACHE_VERSION: '4.14'
+          CCACHE_VERSION: '4.14.4'
           NINJATRACING_VERSION: '084212eaf68f25c70579958a2ed67fb4ec2a9ca4'
           MACPORTS_VERSION: '2.12.7'
         run: |
