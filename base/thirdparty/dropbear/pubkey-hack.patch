@@ -1,0 +1,90 @@
+diff --git a/src/svr-authpubkey.c b/src/svr-authpubkey.c
+index 4abcdc40..22e816f3 100644
+--- a/src/svr-authpubkey.c
++++ b/src/svr-authpubkey.c
+@@ -542,37 +542,7 @@ static int checkpubkeyperms() {
+ 
+ 	TRACE(("enter checkpubkeyperms"))
+ 
+-	/* Walk back up path checking permissions, stopping at either homedir,
+-	 * or root if the path is outside of the homedir. */
+-	while (1) {
+-		if (strlen(path) == 0) {
+-			/* top */
+-			ret = DROPBEAR_SUCCESS;
+-			break;
+-		}
+-		if (checkfileperm(path) != DROPBEAR_SUCCESS) {
+-			TRACE(("checkpubkeyperms: bad perm on %s", path))
+-			break;
+-		}
+-
+-		if (strcmp(path, ses.authstate.pw_dir) == 0) {
+-			/* homedir */
+-			TRACE(("homedir '%s'", path));
+-			ret = DROPBEAR_SUCCESS;
+-			break;
+-		}
+-
+-		sep = strrchr(path, '/');
+-		if (sep == NULL) {
+-			/* top directory has been checked */
+-			TRACE(("top"));
+-			ret = DROPBEAR_SUCCESS;
+-			break;
+-		}
+-		/* Drop the end path segment */
+-		*sep = '\0';
+-	}
+-
++	ret = checkfileperm(path);
+ 	m_free(path);
+ 
+ 	TRACE(("leave checkpubkeyperms"))
+@@ -584,7 +554,6 @@ static int checkpubkeyperms() {
+ /* returns DROPBEAR_SUCCESS or DROPBEAR_FAILURE */
+ static int checkfileperm(char * filename) {
+ 	struct stat filestat;
+-	int badperm = 0;
+ 
+ 	TRACE(("enter checkfileperm(%s)", filename))
+ 
+@@ -592,25 +561,6 @@ static int checkfileperm(char * filename) {
+ 		TRACE(("leave checkfileperm: stat() != 0"))
+ 		return DROPBEAR_FAILURE;
+ 	}
+-	/* check ownership - user or root only*/
+-	if (filestat.st_uid != ses.authstate.pw_uid
+-			&& filestat.st_uid != 0) {
+-		badperm = 1;
+-		TRACE(("wrong ownership"))
+-	}
+-	/* check permissions - don't want group or others +w */
+-	if (filestat.st_mode & (S_IWGRP | S_IWOTH)) {
+-		badperm = 1;
+-		TRACE(("wrong perms"))
+-	}
+-	if (badperm) {
+-		if (!ses.authstate.perm_warn) {
+-			ses.authstate.perm_warn = 1;
+-			dropbear_log(LOG_INFO, "%s must be owned by user or root, and not writable by group or others", filename);
+-		}
+-		TRACE(("leave checkfileperm: failure perms/owner"))
+-		return DROPBEAR_FAILURE;
+-	}
+ 
+ 	TRACE(("leave checkfileperm: success"))
+ 	return DROPBEAR_SUCCESS;
+diff --git a/src/svr-runopts.c b/src/svr-runopts.c
+index 6d27b9e4..7b9febe2 100644
+--- a/src/svr-runopts.c
++++ b/src/svr-runopts.c
+@@ -176,7 +176,7 @@ void svr_getopts(int argc, char ** argv) {
+ 	svr_opts.hostkey = NULL;
+ 	svr_opts.delay_hostkey = 0;
+ 	svr_opts.pidfile = expand_homedir_path(DROPBEAR_PIDFILE);
+-	svr_opts.authorized_keys_dir = "~/.ssh";
++	svr_opts.authorized_keys_dir = "settings/SSH";
+ 	svr_opts.nopasschk = 0;
+ #if DROPBEAR_SVR_LOCALANYFWD
+ 	svr_opts.nolocaltcp = 0;
