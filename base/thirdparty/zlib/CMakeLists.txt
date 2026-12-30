@@ -23,8 +23,8 @@ if(NOT MONOLIBTIC)
 endif()
 
 external_project(
-    DOWNLOAD URL 72337e6a7d2662af50a4ed0274c61b7e
-    https://github.com/zlib-ng/zlib-ng/archive/refs/tags/2.3.3.tar.gz
+    DOWNLOAD URL ff19c3629c0f2bf3c4a7fb8f96fc28d9
+    https://github.com/zlib-ng/zlib-ng/archive/refs/tags/2.4.0-rc2.tar.gz
     PATCH_FILES ${PATCH_FILES}
     CMAKE_ARGS ${CMAKE_ARGS}
     BUILD_COMMAND ${BUILD_CMD}
