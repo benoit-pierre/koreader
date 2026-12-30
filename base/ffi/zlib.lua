@@ -99,8 +99,7 @@ end
 -- Returns true, or nil, err.
 local function inflate_in(self, src_ptr, src_len, out)
     local strm = self.strm[0]
-    -- `next_in` is a plain Bytef* in the generated header.
-    strm.next_in = ffi.cast("Bytef *", src_ptr)
+    strm.next_in = ffi.cast("unsigned char *", src_ptr)
     strm.avail_in = src_len
     while true do
         strm.next_out = self.outbuf
@@ -162,7 +161,7 @@ function InflateStream:push(chunk)
     end
     local out = strbuf.new()
     if #chunk > 0 then
-        local ok, err = inflate_in(self, ffi.cast("const Bytef*", chunk), #chunk, out)
+        local ok, err = inflate_in(self, chunk, #chunk, out)
         if not ok then
             self:close()
             return nil, err
